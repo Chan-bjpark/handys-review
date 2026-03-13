@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수주시장에 대한 회고 — plott</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --black: #1A1A1A;
+    --dark: #2D2D2D;
+    --gray: #6B6B6B;
+    --light-gray: #A0A0A0;
+    --bg: #FAFAF8;
+    --card-bg: #FFFFFF;
+    --alt-bg: #F5F5F3;
+    --bronze: #C48A5A;
+    --bronze-light: #D4A373;
+    --bronze-bg: rgba(196,138,90,0.08);
+    --border: #E8E8E6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Navigation ── */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    padding: 0 40px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  nav .logo {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--black);
+    letter-spacing: -0.5px;
+  }
+  nav .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  nav .nav-links a {
+    font-size: 13px;
+    color: var(--gray);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav .nav-links a:hover { color: var(--black); }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 80px 80px;
+    background: var(--black);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: 'plott';
+    position: absolute;
+    right: -40px;
+    bottom: -60px;
+    font-size: 280px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.03);
+    letter-spacing: -10px;
+  }
+  .hero-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--bronze-light);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+  .hero .subtitle {
+    font-size: 20px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.6);
+    max-width: 600px;
+    line-height: 1.6;
+  }
+  .hero .meta {
+    margin-top: 48px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ── Sections ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 40px;
+  }
+  .section-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bronze);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .section h2 {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--black);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .section .section-desc {
+    font-size: 15px;
+    color: var(--gray);
+    margin-bottom: 48px;
+    max-width: 700px;
+  }
+  .divider {
+    width: 40px;
+    height: 3px;
+    background: var(--black);
+    margin: 16px 0 24px;
+  }
+
+  /* ── Channel Cards ── */
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .channel-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .channel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+  }
+  .channel-card .card-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--bronze);
+    margin-bottom: 4px;
+  }
+  .channel-card .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 16px;
+  }
+  .channel-card .card-sites {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.8;
+  }
+
+  /* ── Competitor Section ── */
+  .competitor-list { display: flex; flex-direction: column; gap: 16px; }
+  .competitor-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr;
+    gap: 24px;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+  .competitor-item:hover { transform: translateX(4px); }
+  .competitor-item .comp-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--black);
+  }
+  .competitor-item .comp-method {
+    font-size: 14px;
+    color: var(--dark);
+  }
+  .competitor-item .comp-note {
+    font-size: 13px;
+    color: var(--gray);
+  }
+  .insight-box {
+    margin-top: 32px;
+    background: var(--bronze-bg);
+    border-left: 3px solid var(--bronze);
+    padding: 20px 24px;
+    border-radius: 0 8px 8px 0;
+  }
+  .insight-box strong { color: var(--bronze); }
+
+  /* ── Site Review Cards ── */
+  .site-grid { display: flex; flex-direction: column; gap: 20px; }
+  .site-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    transition: transform 0.2s;
+  }
+  .site-card:hover { transform: translateX(4px); }
+  .site-card .site-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .site-card .site-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--black);
+  }
+  .site-card .site-type {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray);
+    background: var(--alt-bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+    width: fit-content;
+  }
+  .site-card .site-result {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--bronze);
+    margin-top: 4px;
+  }
+  .site-card .site-right { display: flex; flex-direction: column; gap: 8px; }
+  .site-card .site-summary {
+    font-size: 13.5px;
+    color: var(--dark);
+    line-height: 1.7;
+  }
+  .site-card .site-lesson {
+    font-size: 13px;
+    color: var(--bronze);
+    background: var(--bronze-bg);
+    padding: 12px 16px;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+  .site-card .site-lesson::before {
+    content: '→ 교훈 ';
+    font-weight: 700;
+  }
+
+  /* ── Lessons ── */
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .lesson-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .lesson-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+  }
+  .lesson-card .lesson-num {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--alt-bg);
+    position: absolute;
+    top: 16px;
+    right: 24px;
+  }
+  .lesson-card .lesson-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 12px;
+  }
+  .lesson-card .lesson-evidence {
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .lesson-card .lesson-action {
+    font-size: 13px;
+    color: var(--dark);
+    background: var(--alt-bg);
+    padding: 12px 16px;
+    border-radius: 8px;
+    line-height: 1.6;
+    border-left: 3px solid var(--bronze);
+  }
+
+  /* ── Action Items ── */
+  .action-list { display: flex; flex-direction: column; gap: 16px; }
+  .action-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: 80px 220px 1fr;
+    gap: 20px;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+  .action-item:hover { transform: translateX(4px); }
+  .action-badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 5px 12px;
+    border-radius: 20px;
+    color: #fff;
+  }
+  .action-badge.high { background: var(--bronze); }
+  .action-badge.mid { background: var(--gray); }
+  .action-badge.low { background: var(--light-gray); }
+  .action-title { font-size: 15px; font-weight: 700; color: var(--black); }
+  .action-desc { font-size: 13.5px; color: var(--gray); }
+
+  /* ── Closing ── */
+  .closing {
+    background: var(--black);
+    color: #fff;
+    padding: 100px 80px;
+    text-align: center;
+  }
+  .closing h2 {
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+  }
+  .closing .closing-main {
+    font-size: 20px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.7);
+    max-width: 700px;
+    margin: 0 auto 16px;
+    line-height: 1.7;
+  }
+  .closing .closing-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.35);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .closing .closing-brand {
+    margin-top: 60px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.2);
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 12px;
+    color: var(--light-gray);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .hero { padding: 100px 32px 60px; }
+    .hero h1 { font-size: 32px; }
+    .section { padding: 60px 24px; }
+    .channel-grid { grid-template-columns: 1fr; }
+    .lesson-grid { grid-template-columns: 1fr; }
+    .competitor-item { grid-template-columns: 1fr; }
+    .site-card { grid-template-columns: 1fr; }
+    .action-item { grid-template-columns: 80px 1fr; }
+    .action-desc { grid-column: 1 / -1; }
+    nav { padding: 0 20px; }
+    nav .nav-links { gap: 16px; }
+    nav .nav-links a { font-size: 12px; }
+  }
+
+  /* ── Scroll animation ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="logo">plott</div>
+  <ul class="nav-links">
+    <li><a href="#channels">수주 채널</a></li>
+    <li><a href="#competitors">경쟁사</a></li>
+    <li><a href="#review">현장 회고</a></li>
+    <li><a href="#lessons">핵심 교훈</a></li>
+    <li><a href="#actions">액션 아이템</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-label">Handys Strategy Review</div>
+  <h1>수주시장에 대한 회고</h1>
+  <p class="subtitle">검토현장 분석을 통한 신규수주 전략 교훈 도출</p>
+  <p class="meta">(주)핸디즈 · 2026년 1월</p>
+</section>
+
+<!-- 01 수주 채널 -->
+<section class="section fade-up" id="channels">
+  <div class="section-num">01</div>
+  <h2>지난 2년간 수주 채널 현황</h2>
+  <div class="divider"></div>
+  <p class="section-desc">핸디즈는 지난 2년간 크게 3가지 방식으로 신규현장을 수주하며 확장해왔습니다.</p>
+
+  <div class="channel-grid">
+    <div class="channel-card">
+      <div class="card-num">6건</div>
+      <div class="card-title">신규개발 현장 수주</div>
+      <div class="card-sites">
+        인차타 · 패러그라프 · 거북섬<br>
+        속초해변 · 속초자이엘라<br>
+        양양브라운스톤(메종드리치)
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="card-num">2건</div>
+      <div class="card-title">기존 위탁사 교체</div>
+      <div class="card-sites">
+        속초중앙<br>
+        오버더마운틴
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="card-num">4건</div>
+      <div class="card-title">분쟁으로 인한 위탁문의 인입</div>
+      <div class="card-sites">
+        해운대역 · 낙산해변<br>
+        동탄호텔 · 부송해
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 경쟁사 -->
+<section class="section fade-up" id="competitors" style="background:#fff;">
+  <div class="section-num">02</div>
+  <h2>경쟁사 수주방식 분석</h2>
+  <div class="divider"></div>
+  <p class="section-desc">현재 마켓 플레이어들은 "자본 투입"을 수주의 핵심 무기로 활용하고 있습니다.</p>
+
+  <div class="competitor-list">
+    <div class="competitor-item">
+      <div class="comp-name">로이움 (UHC)</div>
+      <div class="comp-method">미분양객실을 부분인수하고 고정수익을 보장한 후 신규수주</div>
+      <div class="comp-note">시행사/신탁사 니즈에 직접 대응하지만 미분양 재고 부담 존재</div>
+    </div>
+    <div class="competitor-item">
+      <div class="comp-name">HS오퍼레이션 / 지냄</div>
+      <div class="comp-method">소형모텔 리모델링을 통한 벨류업 후 투자금 회수</div>
+      <div class="comp-note">자산가치 상승을 통한 회수 가능, 초기 Capex 투자 필요</div>
+    </div>
+    <div class="competitor-item">
+      <div class="comp-name">속초파이시스 / 탕정나다움 등</div>
+      <div class="comp-method">마감공사비 투자를 통한 신규현장 진입</div>
+      <div class="comp-note">진입장벽을 확보하지만 초기 현금 투입 부담</div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <strong>핵심 시사점</strong><br>
+    경쟁사들은 공통적으로 '운영 역량' 외에 '자본 솔루션'을 무기로 활용 중. 핸디즈도 선택적 자본 투입 전략이 필요한 시점.
+  </div>
+</section>
+
+<!-- 03 현장 회고 -->
+<section class="section fade-up" id="review">
+  <div class="section-num">03</div>
+  <h2>검토현장별 회고</h2>
+  <div class="divider"></div>
+  <p class="section-desc">수주로 연결되지 못한 검토현장들의 회고를 통해 교훈을 정리합니다.</p>
+
+  <div class="site-grid">
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">구리 더리브드웰</div>
+        <span class="site-type">미분양</span>
+        <div class="site-result">수주 실패</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">당사 운영을 기반으로 시행사의 담보대출을 실행하고자 하였으나, 담보대출 기관과 시행사의 의사결정 지연으로 수주로 연결되지 못함.</div>
+        <div class="site-lesson">생숙을 대상으로 시행사에 대한 담보대출을 취급하는 금융기관은 찾아보기 어려워, 추가담보 제공 등의 방법이 없는 한 솔루션을 찾기 어렵다고 판단.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">양양 다이아메르</div>
+        <span class="site-type">미분양</span>
+        <div class="site-result">경쟁사에 빼앗김</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">더휴식이 2억원 선투자 + 신탁사에 6% 수준 제안으로 운영사 선정. 당사 검토 당시 2%대 수익률로 운영제안은 적극적이었으나, 선투자/과도한 보증금 지양 기조로 대응하지 못함.</div>
+        <div class="site-lesson">객실수가 어느 정도 확보되면 적자회피가 가능하므로, 현장별로 선투자를 통한 수주 활동은 필요할 것으로 판단.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">정동진 솔라뷰</div>
+        <span class="site-type">미분양 + 분쟁</span>
+        <div class="site-result">미결론 (진행 중)</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">수분양자 70객실과 시공사 대물 인입 물량 90여실이 아직 결론나지 않은 상황. 솔루션은 충분히 제공하였으나, 시행사와 소유주간 분쟁에 보다 적극적으로 개입하지 못한 아쉬움.</div>
+        <div class="site-lesson">향후 유사 현장(제주 유탑 등) 발생 시, 리소스 소모를 감안하더라도 적극 개입 여부를 사전에 검토해볼 의미가 있음.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">메종드리치</div>
+        <span class="site-type">신규개발</span>
+        <div class="site-result">철수</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">시행사가 컨트롤 범위를 벗어나면서 철수. 확정수익 제공 계약을 통한 시행사 담보대출 실행이 핵심 이슈였으나, 시행사에 대한 신뢰 부족과 리걸 이슈 회피로 소극적 대응. 소송과 맞물려 잔금완납 호실이 소수로, 자체위탁사 출현으로 대부분 소실.</div>
+        <div class="site-lesson">준공 5개월 전후 위탁구조 설계 시 시행사의 객실 최소 30실 확보를 통한 운영기반 마련 등의 방안이 필요했음.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">회현동 힐하우스</div>
+        <span class="site-type">기존운영</span>
+        <div class="site-result">딜 드랍</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">규모가 작고 노후화되어 Capex비용이 과다 예상. 고시원 형태의 운영에 대한 지식이 부족한 측면도 있었음.</div>
+        <div class="site-lesson">딜 드랍 이후 고시원 형태 운영에 대한 학습으로 이어지지 않은 점은 반성할 지점. 새로운 운영 유형은 수주 여부와 무관하게 학습해야 함.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">영종도 스카이마크505</div>
+        <span class="site-type">미분양</span>
+        <div class="site-result">접점 미발견</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">신탁사가 유사 물건을 다수 보유하여 솔루션 제공 시 수주확대 기대. 그러나 건축 컨디션이 숙박업 부적합, B2B 지원시설(조식당/연회장) 전무. 매출대비 수수료 방식을 제안했으나 신탁사 니즈(10억 초기투자 + 확정수익)와 괴리.</div>
+        <div class="site-lesson">매도인 눈높이가 내려오길 기다리기보다, 손절포인트를 면밀히 분석하여 제시하는 공격적 접근 필요. 하드에셋 자체에 관심 있는 잠재매수인 발굴이 우선.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">제주성산 골든튤립</div>
+        <span class="site-type">기존운영</span>
+        <div class="site-result">미성사</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">입지·건축물 컨디션 양호, 200실 이상으로 BEP 달성 가능성. 그러나 기존 점유자의 4억원 비용 해결 과제, 복잡한 권리관계, 상당한 Capex 투자 필요.</div>
+        <div class="site-lesson">자금 투여 후 회수가 아닌, 지속 운영 개념으로 접근할 수 있는 자금 성격이 있다면 성사 가능한 현장.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">라마다 여수</div>
+        <span class="site-type">인수형</span>
+        <div class="site-result">미성사</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">부동산 중개법인이 전체 호실 통인수 딜 구조 설계. 개별 객실을 모두 인수해야 하는 '지주작업'과 유사한 어려운 과정.</div>
+        <div class="site-lesson">사업성이 있고 자금이 확보된 경우 검토 가능하나, 시간/인적 리소스가 방대하고 장기간 자금이 묶이는 리스크.</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-left">
+        <div class="site-name">설악 그린라군 호텔</div>
+        <span class="site-type">방치자산</span>
+        <div class="site-result">미진입</div>
+      </div>
+      <div class="site-right">
+        <div class="site-summary">5년째 영업정지된 현장. 잠재매수인 등장으로 자산정상화 과정에서 인입. 낮은 에쿼티 비율, 예상보다 높은 Capex. 대규모 투자 대비 낮은 기대수익률.</div>
+        <div class="site-lesson">이러한 자산들은 정상화 이후 진입하거나 대규모 투자가 결정된 후 진입할 수밖에 없음.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 04 핵심 교훈 -->
+<section class="section fade-up" id="lessons" style="background:#fff;">
+  <div class="section-num">04</div>
+  <h2>도출된 핵심 교훈</h2>
+  <div class="divider"></div>
+  <p class="section-desc">검토현장 회고에서 반복적으로 나타나는 패턴을 6가지 핵심 교훈으로 정리합니다.</p>
+
+  <div class="lesson-grid">
+    <div class="lesson-card">
+      <div class="lesson-num">01</div>
+      <div class="lesson-title">선투자 역량 확보가 필수</div>
+      <div class="lesson-evidence">양양 다이아메르: 2억 선투자 조건에 경쟁사에 빼앗김<br>영종도 스카이마크: 10억 투자 + 확정수익 요구</div>
+      <div class="lesson-action">현장별 적자회피 가능 객실수를 분석하여 선택적 선투자 기준을 수립해야 함</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">02</div>
+      <div class="lesson-title">금융 솔루션 개발이 곧 경쟁력</div>
+      <div class="lesson-evidence">구리 더리브드웰: 생숙 담보대출 금융기관 부재<br>메종드리치: 확정수익 구조의 리걸 리스크 회피</div>
+      <div class="lesson-action">생숙/숙박 특화 금융 파트너십 또는 자체 금융구조 설계 역량 내재화 필요</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">03</div>
+      <div class="lesson-title">분쟁현장 개입 판단 프레임워크 필요</div>
+      <div class="lesson-evidence">정동진 솔라뷰: 솔루션 제공했으나 분쟁 개입 소극적<br>메종드리치: 리걸 이슈 회피로 기회 상실</div>
+      <div class="lesson-action">"리소스 대비 수주 가능성" 평가 기준을 세워 개입할 현장을 빠르게 판별</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">04</div>
+      <div class="lesson-title">매도인/신탁사 눈높이를 능동적으로 조정</div>
+      <div class="lesson-evidence">영종도 스카이마크505: 매도인 눈높이가 내려오길 수동적으로 대기</div>
+      <div class="lesson-action">상대방이 수용 가능한 구조를 먼저 설계하여 제안하는 공격적 영업으로 전환</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">05</div>
+      <div class="lesson-title">방치자산은 "정상화 이후 진입" 원칙</div>
+      <div class="lesson-evidence">설악 그린라군: 낮은 에쿼티 + 높은 Capex = 회생 불가<br>대규모 투자 대비 낮은 기대수익률</div>
+      <div class="lesson-action">대규모 투자가 확정된 후 운영사로 진입하는 전략이 리스크 대비 합리적</div>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-num">06</div>
+      <div class="lesson-title">새로운 운영 유형에 대한 학습 투자</div>
+      <div class="lesson-evidence">회현동 힐하우스: 고시원 형태 운영 지식 부족<br>딜 드랍 후에도 학습으로 이어지지 않음</div>
+      <div class="lesson-action">검토 과정에서 접한 새로운 운영 모델은 수주 여부와 무관하게 지식으로 축적해야 함</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 액션 아이템 -->
+<section class="section fade-up" id="actions">
+  <div class="section-num">05</div>
+  <h2>신규수주를 위한 액션 아이템</h2>
+  <div class="divider"></div>
+  <p class="section-desc">교훈을 바탕으로 도출한 실행 과제를 우선순위별로 정리합니다.</p>
+
+  <div class="action-list">
+    <div class="action-item">
+      <span class="action-badge high">HIGH</span>
+      <div class="action-title">선투자 기준표 수립</div>
+      <div class="action-desc">객실수·입지·BEP 분석 기반으로 선투자 가능 현장 스크리닝 체계 구축</div>
+    </div>
+    <div class="action-item">
+      <span class="action-badge high">HIGH</span>
+      <div class="action-title">금융구조 설계 역량 내재화</div>
+      <div class="action-desc">생숙/숙박 특화 금융 파트너십 확보, 담보대출·확정수익 구조 리걸 검토 완료</div>
+    </div>
+    <div class="action-item">
+      <span class="action-badge mid">MID</span>
+      <div class="action-title">분쟁현장 개입 의사결정 매트릭스</div>
+      <div class="action-desc">리소스 투입 대비 수주확률·매출규모 평가 기준 정립</div>
+    </div>
+    <div class="action-item">
+      <span class="action-badge mid">MID</span>
+      <div class="action-title">신탁사 대상 패키지 솔루션 개발</div>
+      <div class="action-desc">유사 물건 다수 보유한 신탁사 공략, 맞춤형 운영+투자 패키지 설계</div>
+    </div>
+    <div class="action-item">
+      <span class="action-badge mid">MID</span>
+      <div class="action-title">잠재매수인 네트워크 구축</div>
+      <div class="action-desc">하드에셋 투자자 풀 확보, 딜 중개 역량 강화</div>
+    </div>
+    <div class="action-item">
+      <span class="action-badge low">LOW</span>
+      <div class="action-title">운영 유형 다각화 학습</div>
+      <div class="action-desc">고시원·소형모텔 리모델링 등 새로운 카테고리 역량 축적</div>
+    </div>
+  </div>
+</section>
+
+<!-- Closing -->
+<section class="closing">
+  <h2>핵심 메시지</h2>
+  <p class="closing-main">
+    "운영 역량"만으로는 수주가 어려운 시장.<br>
+    <strong style="color:rgba(196,138,90,0.9);">자본 솔루션 + 금융 구조 설계 + 적극적 영업</strong>이<br>
+    신규수주의 3대 필수 요건.
+  </p>
+  <p class="closing-sub">
+    현장별 선택적 투자 기준을 세우고, 경쟁사와 차별화된 금융 솔루션을 무기로 확보해야 합니다.
+  </p>
+  <p class="closing-brand">plott · (주)핸디즈</p>
+</section>
+
+<footer>
+  ※ 본 문서는 (주)핸디즈 내부 검토용이며, 무단 배포를 금합니다.
+</footer>
+
+<script>
+// Scroll animation
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Smooth scroll for nav
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>
